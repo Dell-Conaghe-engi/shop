@@ -53,6 +53,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'django.template.context_processors.media',
             ],
         },
     },
@@ -106,7 +107,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-
+MEDIA_URL = '/media/'
+MEDIA_ROOT = PROJECT_ROOT / 'media'
 
 
 MAILERS = {
@@ -144,6 +146,8 @@ JAZZMIN_SETTINGS = {
 
     'order_with_respect_to': ['store', 'auth'],
 }
+
+
 
 JAZZMIN_UI_TWEAKS = {
     'theme': 'solar',

@@ -6,7 +6,7 @@ class Users(models.Model):
     name = models.CharField(max_length=70)
     telegram = models.BigIntegerField(unique=True)
     phone = models.CharField(max_length=20, null=True, blank=True)
-    language = models.CharField(max_length=10, default='ru')
+    language = models.CharField(max_length=5, default='ru')
 
     class Meta:
         db_table = 'users'

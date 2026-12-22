@@ -1,7 +1,7 @@
 from django.contrib import admin
-from .models import User, Categories, Products, Orders
+from .models import Users, Categories, Products
 
-@admin.register(User)
+@admin.register(Users)
 class UserAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'telegram','phone')
     search_fields = ('name', 'telegram')
@@ -24,7 +24,3 @@ class ProductsAdmin(admin.ModelAdmin):
         return f"{obj.price:.2f} руб."
 
 
-@admin.register(Orders)
-class OrdersAdmin(admin.ModelAdmin):
-    list_display = ('id', 'product_name', 'quantity', 'final_price', 'created_at')
-    search_fields = ('product_name', 'created_at',)
