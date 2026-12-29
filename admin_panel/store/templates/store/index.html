@@ -29,6 +29,7 @@
     </div>
 </header>
 
+
 <!-- Главный блок -->
 <main>
 
@@ -38,8 +39,7 @@
             <div class="hero-text">
                 <p class="subtitle">Добро пожаловать в Store</p>
 
-                <h1>Всё необходимое
-                    в одном месте</h1>
+                <h1>Всё необходимое<br>в одном месте</h1>
 
                 <p class="description">
                     Находите интересные товары,
@@ -49,83 +49,79 @@
                 <a href="#products" class="button">
                     Перейти к товарам
                 </a>
+                {% if bot_username %}
+                <a class="button" href="https://t.me/{{ bot_username }}" target="_blank" rel="noopener noreferrer">
+                    Открыть бота в Telegram
+                </a>
+                {% endif %}
             </div>
 
             <div class="hero-image">
-                <img src="{{MEDIA_URL}}shop.jpg" alt="Витрина магазина">
+                <img src="{{ MEDIA_URL }}shop.jpg" alt="витрина">
             </div>
 
         </div>
     </section>
+
 
     <!-- Категории -->
-    <section class="categories">
-        <div class="container">
+    <div class="category-list">
 
-            <h2>Наши категории</h2>
+        {% for category in categories %}
 
-            <div class="category-list">
-
-                {% for category in categories %}
-
-                <div class="category-item">
-                    {{ category.category_name }}
-                </div>
-
-                {% empty %}
-
-                <p>Категории пока отсутствуют.</p>
-
-                {% endfor %}
-
-            </div>
-
+        <div class="category-item">
+            {{ category.category_name }}
         </div>
-    </section>
+
+        {% empty %}
+
+        <p>Категории пока отсутствуют.</p>
+
+        {% endfor %}
+
+    </div>
 
     <!-- Товары -->
-    <section class="products" id="products">
-        <div class="container">
+    <div class="container" id="products" role="search" style="padding: 24px 0">
+        <input type="search" id="product-search" aria-label="Поиск товаров"
+               placeholder="Поиск по названию или описанию"
+               style="width: 100%; padding: 14px; border: 1px solid #ccc; border-radius: 6px; font: inherit">
+        <p id="no-results" role="status" hidden>Товары не найдены. Попробуйте другой запрос.</p>
+    </div>
 
-            <div class="section-heading">
-                <h2>Популярные товары</h2>
-                <p>Посмотрите, что мы подготовили для вас</p>
+    <div class="product-list">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <div class="product-image">
+                <img src="{% if product.image|slice:":6" == "media/" %}/{{ product.image }}{% else %}{{ MEDIA_URL }}{{ product.image }}{% endif %}"
+                     alt="{{ product.product_name }}">
             </div>
 
-            <div class="product-list">
+            <h3>{{ product.product_name }}</h3>
 
-                {% for product in products %}
+            <p>{{ product.description }}</p>
 
-                <div class="product-card">
+            <div class="product-bottom">
 
-                    <div class="product-image">
-                        <img src="{{ MEDIA_URL }}{{ product.image }}"
-                             alt="{{ product.product_name }}">
-                    </div>
+                <strong>{{ product.price }} руб.</strong>
 
-                    <h3>{{ product.product_name }}</h3>
-
-                    <p>{{ product.description }}</p>
-
-                    <div class="product-bottom">
-
-                        <strong>{{ product.price }} руб.</strong>
-
-                        <button>Подробнее</button>
-
-                    </div>
-
-                </div>
-
-                {% empty %}
-
-                <p>Товары пока отсутствуют.</p>
-
-                {% endfor %}
+                <button>Подробнее</button>
 
             </div>
+
         </div>
-    </section>
+
+        {% empty %}
+
+        <p>Товары пока отсутствуют.</p>
+
+        {% endfor %}
+
+    </div>
+
 
     <!-- О магазине -->
     <section class="about" id="about">
@@ -135,7 +131,6 @@
 
             <p>
                 Store — это простой и удобный магазин,
-
                 ведь его разработали Ваня, Тима, Матвей, Алиса, Марго и Кирилл.
                 Они стремятся сделать покупки понятными и комфортными.
 
@@ -145,6 +140,7 @@
     </section>
 
 </main>
+
 
 <!-- Подвал сайта -->
 <footer class="footer">
@@ -156,5 +152,24 @@
     </div>
 </footer>
 
+<script>
+    const search = document.getElementById('product-search');
+    const noResults = document.getElementById('no-results');
+    const products = Array.from(document.querySelectorAll('.product-card'), card => ({
+        card,
+        text: (card.querySelector('h3').textContent + ' ' + card.querySelector('p').textContent).toLowerCase()
+    }));
+
+    function filterProducts() {
+        const query = search.value.trim().toLowerCase();
+        for (const product of products) {
+            product.card.hidden = !product.text.includes(query);
+        }
+        noResults.hidden = !products.length || products.some(product => !product.card.hidden);
+    }
+
+    search.addEventListener('input', filterProducts);
+    window.addEventListener('pageshow', filterProducts);
+</script>
 </body>
 </html>
